@@ -1,0 +1,55 @@
+.imagen:hover {
+    filter: blur(4px);
+}
+
+#buttonContainer .button{
+   display: inline-block;
+   border-radius: 10px 10px 0 0;
+   background-color: #eef;
+   padding: 5px;
+   cursor: pointer;
+}
+
+.form-control {
+    border-radius: 5px;
+    /* border: 1px solid #39c; */
+    border:none;
+    border-bottom:1px solid black;
+    background: #F3F3F3;
+}
+
+.shadow {
+    -webkit-box-shadow: 7px 8px 18px 0px rgba(0,0,0,0.39);
+    -moz-box-shadow: 7px 8px 18px 0px rgba(0,0,0,0.39);
+    box-shadow: 7px 8px 18px 0px rgba(0,0,0,0.39);
+}
+
+.card {
+    background: #F3F3F3;
+}
+
+.fa-user-circle-o{
+    color: gray;
+}
+
+.gradient {
+    background-image: linear-gradient(225deg, #C4DEFF , #6FADFB);
+    border:none;
+}
+
+canvas{
+
+    width:600px !important;
+    height:400px !important;
+
+}
+
+#bg {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+
+
+}
