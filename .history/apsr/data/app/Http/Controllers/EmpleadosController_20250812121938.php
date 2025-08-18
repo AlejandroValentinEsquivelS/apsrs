@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Foundation\Bus\DispatchesJobs;
+use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Http\Request;
+use App\HTTP\Requests;
+   use Illuminate\Support\Facades\Http;
+
+class EmpleadosController extends Controller
+{
+    //Función para mostrar la vista de inicio de empleado
+    public function inicioEmpleados()
+    {
+        return view('empleados.inicioEmpleado');
+    }
+
+    //Función para mostrar la vista de agregar empleado
+    public function agregarEmpleado()
+    {
+        return view('empleados.agregarEmpleado');
+    }
+
+    //Función para mostrar la vista de eliminar empleado
+    public function eliminarEmpleado($id_empleado)
+    {
+        return view('empleados.eliminarEmpleado', compact('id_empleado'));
+    }
+
+    //Función para mostrar la vista de modificar empleado
+    public function modificarEmpleado($id_empleado)
+    {
+        return view('empleados.modificarEmpleado', compact('id_empleado'));
+    }
+
+    //Funcion para el envio de datos a la API registrarEmpleado
+
+
+public function registrarEmpleado(Request $request)
+{
+    $baseAPSRAPI = rtrim(config('constants.baseAPRSAPI'), '/') . '/';
+    $data = $request->all();
+
+    // Validación simple
+    if(empty($data['nombre']) || empty($data['apPaterno']) || empty($data['apMaterno'])) {
+        $mensaje = "Los campos no deben de estar vacios";
+        return view('/empleados/agregarEmpleado', compact('data', 'mensaje'));
+    }
+
+    // Verificar correo duplicado
+    $empleados = json_decode(file_get_contents($baseAPSRAPI . 'empleados'));
+    foreach ($empleados as $empleado) {
+        if ($empleado->correo == $data['correo']) {
+            $mensaje = "Registro fallido, el correo electronico ya se encuentra registrado";
+            return view('/empleados/agregarEmpleado', compact('data', 'mensaje'));
+        }
+    }
+
+    // Petición POST a la ruta correcta sin /api/
+    $response = Http::post($baseAPSRAPI . 'registrarEmpleado', [
+        'nombre'    => $data['nombre'],
+        'apPaterno' => $data['apPaterno'],
+        'apMaterno' => $data['apMaterno'],
+        'correo'    => $data['correo'],
+        'telefono'  => $data['telefono'],
+        'costoHr'   => $data['costoHr'],
+        'id_puesto' => $data['puesto'],
+        'id_area'   => $data['area'],
+        'n_usuario' => $data['n_usuario'],
+        'password'  => $data['password'],
+    ]);
+
+    $mensaje = $response->body();
+
+    return view('/empleados/inicioEmpleado', compact('mensaje'));
+}
+
+
+
+    //Función para la actualización de un empleado
+    public function actualizarEmpleado(Request $request)
+    {
+        $baseAPSRAPI = config('constants.baseAPRSAPI');
+        $data = $request->all();
+
+        
+
+        $id_empleado = $data['idEmpleado'];
+        $nombre = $data['nombre'];
+        $apPaterno = $data['apPaterno'];
+        $apMaterno = $data['apMaterno'];
+        $correo = $data['correo'];
+        $telefono = $data['telefono'];
+        $costoHr = $data['costoHr'];
+        $id_puesto = $data['puesto'];
+        $id_area = $data['area'];
+
+        $nombre = trim($nombre);
+        $apPaterno = trim($apPaterno);
+        $apMaterno = trim($apMaterno);
+
+        if( !empty($nombre) && !empty($apPaterno) && !empty($apMaterno)) {
+
+        $nombreSinEspacios = str_replace(" ", "_", $nombre);
+        $apPaternoSinEspacios = str_replace(" ", "_", $apPaterno);
+        $apMaternoSinEspacio = str_replace(" ", "_", $apMaterno);
+
+        $mensaje = file_get_contents($baseAPSRAPI."actualizarEmpleado/" . $id_empleado . "/" . $nombreSinEspacios . "/" . $apPaternoSinEspacios . "/" . $apMaternoSinEspacio . "/" . $correo . "/" . $telefono . "/" . $costoHr . "/".$id_puesto."/".$id_area."");
+
+        return view('/empleados/inicioEmpleado', compact('mensaje'));
+
+        } else {
+
+            $mensaje = "Los campos no deben de estar vacios";
+            return view('/empleados/modificarEmpleado', compact('id_empleado', 'mensaje'));
+        }
+
+
+
+    }
+
+    //Función para deshabilitar un empleado
+    public function deshabilitarEmpleado($id_empleado)
+    {
+        $baseAPSRAPI = config('constants.baseAPRSAPI');
+        $mensaje = file_get_contents($baseAPSRAPI."deshabilitarEmpleado/" . $id_empleado . "");
+
+        return view('/empleados/inicioEmpleado', compact('mensaje'));
+    }
+
+    //Función para habilitar un empleado
+    public function habilitarEmpleado($id_empleado)
+    {
+        $baseAPSRAPI = config('constants.baseAPRSAPI');
+        $mensaje = file_get_contents($baseAPSRAPI."habilitarEmpleado/" . $id_empleado . "");
+
+        return view('/empleados/inicioEmpleado', compact('mensaje'));
+    }
+}

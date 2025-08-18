@@ -16,11 +16,16 @@ $baseAPSRAPI = config('constants.baseAPRSAPI');
   }
 </style>
 
-
+<?php
+echo "ID Usuario: " . $idUsuario . "<br>";
+echo "ID Filtro: " . $id_filtro . "<br>";
+echo "Cantidad de clientes: " . (is_array($clientes) ? count($clientes) : 'No es array') . "<br>";
+var_dump($clientes);
+?>
 <div class="container">
   <div class="row mt-3 mb-3">
     <div class="form-grup col-md-4">
-        <label for="status">Status Revisión</label>
+        <label for="status">Estatus Revisión</label>
         <select id="status" class="form-control" onchange="filtro()" >
           <option disabled value="">Seleccione </option>
           <?php 
@@ -92,7 +97,7 @@ $baseAPSRAPI = config('constants.baseAPRSAPI');
                 $opacidadPlay = 0.2;
                 $deshabilitadoFinalizarSR = "disabled";
                 $deshabilitadoRegresarEmpleado = "disabled";
-                //3 es para en terminado                      
+                //2 es para en terminado                      
               }
               if ($idStatus == 3) {
                 $colorFila = "#FFBBBB";
@@ -537,8 +542,16 @@ $baseAPSRAPI = config('constants.baseAPRSAPI');
   }
 
   function cargar() {
-    $('#content').html('<div class="loading" style="backgound: black;"><center><img src="{{asset('/images/cargar.gif')}}" alt="loading" /><center><br/>Un momento, por favor...</div>');
-  }
+        $('#content').html(`
+          <div class="loading" style="text-align:center; padding: 2rem;">
+            <div class="spinner-border text-primary" role="status">
+              <span class="sr-only">Cargando...</span>
+            </div>
+            <br/>
+            <span style="font-weight: 500; color: var(--text-secondary); margin-top: 1rem; display: block;">Un momento, por favor...</span>
+          </div>
+        `);
+      }
 
   function seleccionar () {
     $("#status option[value='<?php echo $id_filtro;?>']").attr("selected", true);

@@ -15,23 +15,28 @@ class UsuarioController extends Controller
 {
     
     public function login(Request $request) {
-        
-        $usuario = Usuario::Login($request->input('usuario'), base64_encode($request->input('password')))->get();
+    // Busca el usuario que coincide con usuario y password codificada en base64
+    $usuario = Usuario::Login($request->input('usuario'), base64_encode($request->input('password')))->get();
 
-        // foreach ($usuario as $login) {
-        //     $id_usuario = $login['id_usuario'];
-        //  }
+    if ($usuario->isNotEmpty()) {
+        $id_usuario = $usuario[0]->id_usuario;
 
-        //  Auth::loginUsingId($id_usuario);
+        // Autentica el usuario en Laravel
+        Auth::loginUsingId($id_usuario);
 
-        $header = array(
+        $header = [
             'Content-Type' => 'application/json; charset=UTF-8',
             'charset' => 'utf-8'
-        );
+        ];
 
+        // Devuelve el usuario como JSON
         return Response::json($usuario, 200, $header, JSON_UNESCAPED_UNICODE);
-
+    } else {
+        // Usuario no encontrado o contraseña incorrecta
+        return Response::json([], 401);
     }
+}
+
 
     public function recuperarContrasena(Request $request) {
 

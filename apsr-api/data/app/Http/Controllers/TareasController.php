@@ -54,8 +54,8 @@ class TareasController extends Controller
                 'descripcion' => $descripcionSin_,
                 'id_proyecto' => $id_proyecto,
                 'id_empleado' => $id_empleado,
-                'id_estatus' => 5,
-                'id_estatusRevision' =>5
+                'id_estatus' => 1,
+                'id_estatusRevision' =>1
             ]);
 
             $mensaje = "La tarea se registró con exito";

@@ -53,7 +53,7 @@ class ProyectosController extends Controller
         $descripcion = $data['descripcion'];
         $costo = $data['costo'];
         $id_cliente = $data['id_cliente'];
-        $id_estatus = 5;
+        $id_estatus = 1;
         $periodicidad = $data['periodicidad'];
         $estadoPago = $data['estadoPago'];
 

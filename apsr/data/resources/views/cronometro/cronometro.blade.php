@@ -388,8 +388,16 @@ $baseAPSRAPI = config('constants.baseAPRSAPI');
   }
 
   function cargar() {
-    $('#content').html('<div class="loading" style="backgound: black;"><center><img src="{{asset('/images/cargar.gif')}}" alt="loading" /><center><br/>Un momento, por favor...</div>');
-  }
+        $('#content').html(`
+          <div class="loading" style="text-align:center; padding: 2rem;">
+            <div class="spinner-border text-primary" role="status">
+              <span class="sr-only">Cargando...</span>
+            </div>
+            <br/>
+            <span style="font-weight: 500; color: var(--text-secondary); margin-top: 1rem; display: block;">Un momento, por favor...</span>
+          </div>
+        `);
+      }
 
   function seleccionar () {
     $("#status option[value='<?php echo $id_filtro;?>']").attr("selected", true);

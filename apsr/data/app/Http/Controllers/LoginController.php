@@ -14,19 +14,16 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 class LoginController extends BaseController
 {
-
     function login() {
-
-        if (Auth::id() != 0) {
-            return redirect()->back();
+        // Si ya está autenticado, redirige al home según tu lógica
+        if (Auth::check()) {
+            // Aquí puedes decidir a dónde mandar, si no sabes, manda a homeAdmin
+            return redirect()->intended('homeAdmin');
         }
-
         return view('login.login');
-
     }
 
-    function sendLogin(Request $request){
-
+    function sendLogin(Request $request) {
         $baseAPSRAPI = config('constants.baseAPRSAPI');
 
         $post = Http::post($baseAPSRAPI.'login', [
@@ -36,29 +33,38 @@ class LoginController extends BaseController
         
         $usuario = json_decode($post->body(), true);
 
-
-
-        if (!empty($post->json())) {
-
-            foreach ($usuario as $login) {
-                $tipo = $login['tipo_usuario'];
-                $nombre = $login['usuario'];
-                $id_usuario = $login['id_usuario'];
-             }
+        if (!empty($usuario) && isset($usuario[0]['id_usuario'])) {
+            $id_usuario = $usuario[0]['id_usuario'];
+            $tipo = $usuario[0]['tipo_usuario'];
+            $nombre = $usuario[0]['usuario'];
 
             Auth::loginUsingId($id_usuario);
-            if ($tipo == "Admin") {
-                return redirect('homeAdmin');
-            } else {
-                return redirect('homeEmpleado');
+
+            if (!Auth::check()) {
+                return redirect()->route('login')->with(['mensaje' => 'No se pudo autenticar el usuario']);
             }
-        
+
+            switch ($tipo) {
+                case 'Admin':
+                    return redirect('homeAdmin');
+                    break;
+
+                case 'Empleado':
+                    return redirect('homeEmpleado');
+                    break;
+
+                default:
+                    // Si quieres un comportamiento por defecto o un error para tipos no contemplados
+                    return redirect()->route('login')
+                        ->with(['mensaje' => 'Tipo de usuario no reconocido']);
+                    break;
+            }
         } else {
             return redirect()->route('login')
-                 ->with(['mensaje'=> "El usuario o la contraseña es incorrecta"]);
+                ->with(['mensaje' => "El usuario o la contraseña es incorrecta"]);
         }
-
     }
+
 
     function sendLoginOut()
     {
@@ -67,11 +73,9 @@ class LoginController extends BaseController
     }
 
     function recuperarContrasena(){
-
-        if (Auth::id() != 0) {
+        if (Auth::check()) {
             return redirect()->back();
         }
-        
         return view('login.recuperarContrasena');
     }
 
@@ -84,5 +88,4 @@ class LoginController extends BaseController
         return redirect('recuperarPassword')
         ->with(['mensaje'=> $post->json()]);
     }
-    
 }

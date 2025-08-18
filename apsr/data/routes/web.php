@@ -127,3 +127,5 @@ Route::get('/reporteProyectosTareas', 'ReportesController@reporteProyectosTareas
 Route::get('/reporteProyectosDetalles', 'ReportesController@reporteProyectosDetalles')->name('reporte.detalles')->middleware('auth');
 Route::get('/reporteProyectosUtilidades', 'ReportesController@reporteProyectosUtilidades')->name('reporte.utilidades')->middleware('auth');
 Route::get('/eliminarDetalle/{id_detalle_proyecto}/{id_proyecto}', 'ProyectosController@eliminarDetalle')->name('eliminarDetalle');
+// En tu archivo routes/web.php, agrega esta ruta:
+Route::get('/home-empleado', [HomeEmpleadoController::class, 'getEmpleado'])->name('home.empleado');

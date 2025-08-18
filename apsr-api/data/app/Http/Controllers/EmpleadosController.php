@@ -46,23 +46,25 @@ class EmpleadosController extends Controller
     //Función para el registro de un nuevo empleado
 
     public function registrarEmpleado($nombre, $apPaterno, $apMaterno, $correo, $telefono, $costoHr, $id_puesto, $id_area){
-        if(!empty($nombre) || !empty($apPaterno) || !empty($apMaterno) || !empty($correo) || !empty($telefono) || !empty($costoHr) || !empty($id_puesto) || !empty($id_area)){
-
+        if(!empty($nombre) && !empty($apPaterno) && !empty($apMaterno) && !empty($correo) && !empty($telefono) && !empty($costoHr) && !empty($id_puesto) && !empty($id_area)){
             $nombreSin_=str_replace("_", " ", $nombre);
             $apPaternoSin_=str_replace("_", " ", $apPaterno);
             $apMaternoSin_=str_replace("_", " ", $apMaterno);
             $nombreSinEspacio = str_replace("_", "", $nombre);
             $apPaternoSinEspacio=str_replace("_", "", $apPaterno);
-
-            $password = $this->contrasena();
-
+            
+            // Generar contraseña con nombre completo + iniciales de apellidos
+            $password = $this->generarContrasena($nombreSinEspacio, $apPaternoSinEspacio, $apMaterno);
+            
+            // Generar usuario con nombre + números aleatorios
+            $usuario_generado = $this->generarUsuario($nombreSinEspacio);
+            
             $usuario = Usuario::create([
-                'usuario' => $this->usuario($nombreSinEspacio, $apPaternoSinEspacio),
+                'usuario' => $usuario_generado,
                 'password' => base64_encode($password),
                 'tipo_usuario' => 'Empleado',
                 'activo' => 1
             ]);
-
             $empleado = Empleado::create([
                 'nombre' => $nombreSin_,
                 'ap_paterno' => $apPaternoSin_,
@@ -75,21 +77,49 @@ class EmpleadosController extends Controller
                 'id_puesto' => $id_puesto,
                 'id_area' => $id_area
             ]);
-
             $obj = new \stdClass();
             $obj->nombre = $empleado->nombre." ".$empleado->ap_paterno." ".$empleado->ap_materno;
             $obj->usuario = $usuario->usuario;
             $obj->contrasena = $password;
             Mail::to($empleado->correo)->send(new UsuarioRegistrado($obj));
-            $mensaje = "Registro de empleado exitoso";
+            // Mostrar credenciales generadas
+        $mensaje = "Registro de empleado exitoso. Estas son las credenciales generadas:\n";
+        $mensaje .= "Usuario: " . $usuario_generado . "\n";
+        $mensaje .= "Contraseña: " . $password . "\n";
+        $mensaje .= "Las credenciales han sido enviadas al correo: " . $correo;
+        
+        return($mensaje);
             return($mensaje);
-
         } else {
-
             return $mensaje = "Hubo un error en el registro";
-
         }
+    }
 
+    // Nueva función para generar contraseña: nombre completo + iniciales apellidos
+    private function generarContrasena($nombre, $apPaterno, $apMaterno){
+        // Limpiar nombre (quitar espacios y caracteres especiales)
+        $nombreLimpio = strtolower(preg_replace('/[^a-zA-Z]/', '', $nombre));
+        
+        // Obtener primera inicial del apellido paterno
+        $inicialPaterno = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $apPaterno), 0, 1));
+        
+        // Obtener primera inicial del apellido materno
+        $inicialMaterno = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $apMaterno), 0, 1));
+        
+        
+        
+        return $nombreLimpio . $inicialPaterno . $inicialMaterno;
+    }
+
+    // Nueva función para generar usuario: nombre + números aleatorios
+    private function generarUsuario($nombre){
+        // Limpiar nombre (quitar espacios y caracteres especiales)
+        $nombreLimpio = strtolower(preg_replace('/[^a-zA-Z]/', '', $nombre));
+        
+        // Generar números aleatorios (entre 10 y 999 para que no sean muchos)
+        $numerosAleatorios = rand(10, 999);
+        
+        return $nombreLimpio . $numerosAleatorios;
     }
 
     //Función para la actualización de un empleado
